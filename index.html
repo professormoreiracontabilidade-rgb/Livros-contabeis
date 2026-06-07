@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Livros Contábeis e Balancete de Verificação</title>
+<style>
+:root{
+  --azul:#0b1f4d;
+  --azul2:#123c7c;
+  --vinho:#7b1232;
+  --verde:#15803d;
+  --vermelho:#b91c1c;
+  --amarelo:#fff4c2;
+  --claro:#f8fafc;
+  --texto:#111827;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial, Helvetica, sans-serif;
+  background:linear-gradient(160deg,#07183a,#123c7c);
+  color:var(--texto);
+}
+.app{
+  max-width:430px;
+  min-height:100vh;
+  margin:auto;
+  background:#eef4ff;
+  position:relative;
+  overflow:hidden;
+}
+.header{
+  background:linear-gradient(135deg,var(--azul),var(--vinho));
+  color:white;
+  padding:18px 16px;
+  text-align:center;
+  border-bottom:5px solid #facc15;
+}
+.header h1{
+  margin:0;
+  font-size:24px;
+  line-height:1.15;
+}
+.header p{
+  margin:8px 0 0;
+  font-size:14px;
+}
+.screen{
+  display:none;
+  padding:16px;
+  padding-bottom:98px;
+  animation:fade .25s ease-in;
+}
+.screen.active{display:block}
+@keyframes fade{from{opacity:.3;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{
+  background:white;
+  border-radius:18px;
+  padding:16px;
+  box-shadow:0 8px 18px rgba(0,0,0,.13);
+  margin-bottom:14px;
+  border:2px solid rgba(11,31,77,.08);
+}
+.card h2,.card h3{
+  margin-top:0;
+  color:var(--azul);
+}
+.big{
+  font-size:22px;
+  line-height:1.35;
+  font-weight:800;
+}
+.texto{
+  font-size:18px;
+  line-height:1.5;
+}
+.mini{
+  font-size:14px;
+  color:#374151;
+}
+.badge{
+  display:inline-block;
+  padding:6px 10px;
+  border-radius:999px;
+  background:#dbeafe;
+  color:#0b1f4d;
+  font-weight:bold;
+  margin:3px;
+  font-size:13px;
+}
+.alerta{
+  background:#fff7ed;
+  border-left:6px solid #f97316;
+  padding:12px;
+  border-radius:12px;
+  font-size:17px;
+}
+.bizu{
+  background:#ecfdf5;
+  border-left:6px solid var(--verde);
+  padding:12px;
+  border-radius:12px;
+  font-size:17px;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px;
+  background:white;
+}
+th{
+  background:var(--azul);
+  color:white;
+}
+td,th{
+  border:1px solid #cbd5e1;
+  padding:7px;
+  text-align:left;
+}
+td.num{text-align:right;white-space:nowrap}
+pre{
+  background:#0f172a;
+  color:#e5e7eb;
+  padding:12px;
+  border-radius:14px;
+  overflow:auto;
+  font-size:13px;
+  line-height:1.35;
+}
+input{
+  width:100%;
+  padding:14px;
+  border-radius:12px;
+  border:2px solid #cbd5e1;
+  font-size:18px;
+}
+.btn{
+  border:0;
+  border-radius:14px;
+  padding:13px 15px;
+  font-size:16px;
+  font-weight:800;
+  cursor:pointer;
+  background:var(--azul2);
+  color:white;
+  box-shadow:0 5px 10px rgba(0,0,0,.18);
+}
+.btn.secondary{background:#475569}
+.btn.green{background:var(--verde)}
+.btn.red{background:var(--vermelho)}
+.btn.gold{background:#ca8a04}
+.btn.full{width:100%;margin-top:10px}
+.nav{
+  position:fixed;
+  bottom:0;
+  left:50%;
+  transform:translateX(-50%);
+  max-width:430px;
+  width:100%;
+  background:white;
+  border-top:3px solid var(--azul);
+  padding:10px;
+  display:flex;
+  gap:8px;
+  justify-content:space-between;
+}
+.nav .btn{flex:1;font-size:15px;padding:12px 6px}
+.option{
+  display:block;
+  width:100%;
+  text-align:left;
+  background:#f8fafc;
+  border:2px solid #cbd5e1;
+  color:#111827;
+  margin:9px 0;
+  padding:13px;
+  border-radius:14px;
+  font-size:17px;
+  font-weight:700;
+}
+.option.correct{background:#dcfce7;border-color:#16a34a;color:#14532d}
+.option.wrong{background:#fee2e2;border-color:#dc2626;color:#7f1d1d}
+.progress{
+  height:12px;
+  background:#cbd5e1;
+  border-radius:99px;
+  overflow:hidden;
+  margin:10px 0 0;
+}
+.progressbar{
+  height:100%;
+  width:0%;
+  background:#facc15;
+  transition:.25s;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:8px;
+}
+.grid button{
+  padding:10px 0;
+  border:0;
+  border-radius:10px;
+  background:#cbd5e1;
+  font-weight:bold;
+}
+.grid button.done{background:#bbf7d0}
+.grid button.actual{background:#facc15}
+.footerbrand{
+  text-align:center;
+  font-size:12px;
+  color:#475569;
+  margin-top:14px;
+  font-weight:bold;
+}
+@media print{
+  body{background:white}
+  .app{max-width:none;background:white}
+  .nav,.btn,input{display:none!important}
+  .screen{display:block!important;page-break-inside:avoid;padding-bottom:20px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>📚 Livros Contábeis e Balancete</h1>
+    <p>Curso de Contabilidade Professor Moreira</p>
+    <div class="progress"><div id="progressbar" class="progressbar"></div></div>
+    <p id="contador">Tela 1 de 50</p>
+  </div>
+
+  <section class="screen active" data-title="Início">
+    <div class="card">
+      <h2>🚀 Trilha Supercompleta</h2>
+      <p class="big">Aprenda Livro Diário, Livro Razão e Balancete de Verificação com exemplos, mapas, esquemas e questões.</p>
+      <p class="texto">Digite seu nome para iniciar e salvar seu progresso neste aparelho.</p>
+      <input id="aluno" placeholder="Digite seu nome completo">
+      <button class="btn green full" onclick="salvarAluno()">✅ Começar a trilha</button>
+      <button class="btn gold full" onclick="continuar()">▶️ Continuar de onde parei</button>
+      <button class="btn secondary full" onclick="irPara(1)">📘 Entrar sem salvar nome</button>
+    </div>
+    <div class="card">
+      <h3>🎯 O que você vai dominar</h3>
+      <span class="badge">Livro Diário</span>
+      <span class="badge">Livro Razão</span>
+      <span class="badge">Formalidades</span>
+      <span class="badge">Balancete</span>
+      <span class="badge">Erros detectados</span>
+      <span class="badge">Quiz comentado</span>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>1️⃣ Ideia central</h2>
+      <p class="texto">A escrituração contábil registra os fatos que alteram o patrimônio da entidade.</p>
+      <div class="bizu"><b>Macete:</b> primeiro o fato acontece, depois ele é registrado no Diário, organizado no Razão e conferido no Balancete.</div>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>🧭 Fluxo da escrituração</h2>
+      <pre>
+FATO CONTÁBIL
+     ↓
+LIVRO DIÁRIO
+     ↓
+LIVRO RAZÃO
+     ↓
+BALANCETE
+     ↓
+DEMONSTRAÇÕES CONTÁBEIS
+      </pre>
+      <p class="texto"><b>Diário</b> mostra a ordem dos fatos. <b>Razão</b> mostra o saldo de cada conta.</p>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>📕 Livro Diário</h2>
+      <p class="texto">É o livro que registra todos os fatos contábeis em ordem cronológica.</p>
+      <div class="alerta">🚨 Prova: o Livro Diário é obrigatório, principal e comum.</div>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>📌 Características do Diário</h2>
+      <p class="texto">✅ Obrigatório<br>✅ Principal<br>✅ Comum ou geral<br>✅ Cronológico<br>✅ Baseado em documentação hábil</p>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>🧾 Exemplo 1 — Compra a prazo</h2>
+      <p class="texto">A empresa <b>Alfa Comércio Ltda.</b> comprou mercadorias para revenda por <b>R$ 18.500</b>, a prazo.</p>
+      <pre>
+D – Estoques ............ R$ 18.500
+C – Fornecedores ........ R$ 18.500
+
+Histórico:
+Compra de mercadorias conforme NF nº 784.
+      </pre>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>💰 Exemplo 2 — Recebimento de clientes</h2>
+      <p class="texto">A empresa recebeu <b>R$ 9.800</b> de clientes por vendas realizadas anteriormente.</p>
+      <pre>
+D – Bancos .............. R$ 9.800
+C – Clientes ............ R$ 9.800
+
+Histórico:
+Recebimento de duplicatas em aberto.
+      </pre>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>🏢 Exemplo 3 — Integralização de capital</h2>
+      <p class="texto">O sócio integralizou capital em dinheiro no valor de <b>R$ 40.000</b>.</p>
+      <pre>
+D – Caixa ............... R$ 40.000
+C – Capital Social ...... R$ 40.000
+      </pre>
+      <div class="bizu">O dinheiro entrou no Ativo e aumentou o Patrimônio Líquido.</div>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>🧩 Elementos do lançamento</h2>
+      <p class="texto">Todo lançamento deve conter:</p>
+      <p class="texto">✅ Data<br>✅ Conta devedora<br>✅ Conta credora<br>✅ Histórico<br>✅ Valor<br>✅ Identificação do lançamento</p>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>⚖️ Formalidades</h2>
+      <p class="texto">As formalidades servem para dar segurança, autenticidade e confiabilidade aos livros contábeis.</p>
+      <span class="badge">Extrínsecas</span>
+      <span class="badge">Intrínsecas</span>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>📘 Formalidades extrínsecas</h2>
+      <p class="texto">São externas, ligadas à apresentação do livro.</p>
+      <p class="texto">✅ Encadernação<br>✅ Folhas numeradas<br>✅ Termo de abertura<br>✅ Termo de encerramento<br>✅ Assinaturas</p>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>✍️ Formalidades intrínsecas</h2>
+      <p class="texto">São internas, ligadas ao conteúdo da escrituração.</p>
+      <p class="texto">✅ Ordem cronológica<br>✅ Moeda nacional<br>✅ Idioma nacional<br>✅ Sem rasuras<br>✅ Sem espaços em branco</p>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>💻 Escrituração digital</h2>
+      <p class="texto">Na forma digital, não há necessidade de imprimir e encadernar o livro.</p>
+      <div class="alerta">🚨 O arquivo digital deve ser assinado digitalmente pela entidade e pelo profissional da contabilidade habilitado.</div>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>📗 Livro Razão</h2>
+      <p class="texto">O Livro Razão organiza os lançamentos por conta contábil.</p>
+      <div class="bizu">Diário = ordem do tempo. Razão = ordem das contas.</div>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>🔎 Exemplo no Razão</h2>
+      <p class="texto">Conta: <b>Clientes</b></p>
+      <table>
+        <tr><th>Data</th><th>Histórico</th><th>Débito</th><th>Crédito</th><th>Saldo</th></tr>
+        <tr><td>01/04</td><td>Venda a prazo</td><td class="num">12.000</td><td></td><td class="num">12.000 D</td></tr>
+        <tr><td>10/04</td><td>Recebimento</td><td></td><td class="num">5.000</td><td class="num">7.000 D</td></tr>
+        <tr><td>18/04</td><td>Nova venda</td><td class="num">8.500</td><td></td><td class="num">15.500 D</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>⚔️ Diário x Razão</h2>
+      <table>
+        <tr><th>Critério</th><th>Diário</th><th>Razão</th></tr>
+        <tr><td>Ordem</td><td>Cronológica</td><td>Sistemática</td></tr>
+        <tr><td>Foco</td><td>Fato</td><td>Conta</td></tr>
+        <tr><td>Uso</td><td>Registro</td><td>Controle de saldo</td></tr>
+        <tr><td>Balancete sai dele?</td><td>Não</td><td>Sim</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>📒 Outros livros</h2>
+      <p class="texto">Além do Diário e Razão, existem livros auxiliares e fiscais.</p>
+      <p class="texto">📌 Livro Caixa<br>📌 Registro de Inventário<br>📌 Livros societários das S/A<br>📌 Livros fiscais</p>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>📊 Balancete de Verificação</h2>
+      <p class="texto">É um relatório auxiliar que lista contas e saldos para verificar se o total de débitos é igual ao total de créditos.</p>
+      <div class="alerta">🚨 Balancete não é demonstração contábil obrigatória.</div>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>🎯 Objetivo do Balancete</h2>
+      <p class="big">Conferir a igualdade matemática:</p>
+      <pre>DÉBITOS = CRÉDITOS</pre>
+      <p class="texto">Se não bater, há erro de lançamento, soma ou transcrição.</p>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>📌 Origem dos dados</h2>
+      <p class="texto">O balancete é extraído do <b>Livro Razão</b>, porque é nele que aparecem os saldos das contas.</p>
+      <div class="alerta">Pegadinha: dizer que o balancete é extraído diretamente do Livro Diário.</div>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>📋 Balancete de 2 colunas</h2>
+      <p class="mini">Empresa: Beta Distribuidora S/A</p>
+      <table>
+        <tr><th>Conta</th><th>Devedor</th><th>Credor</th></tr>
+        <tr><td>Caixa</td><td class="num">24.000</td><td></td></tr>
+        <tr><td>Bancos</td><td class="num">38.000</td><td></td></tr>
+        <tr><td>Clientes</td><td class="num">62.000</td><td></td></tr>
+        <tr><td>Estoques</td><td class="num">76.000</td><td></td></tr>
+        <tr><td>Veículos</td><td class="num">90.000</td><td></td></tr>
+        <tr><td>Fornecedores</td><td></td><td class="num">55.000</td></tr>
+        <tr><td>Empréstimos</td><td></td><td class="num">85.000</td></tr>
+        <tr><td>Capital Social</td><td></td><td class="num">150.000</td></tr>
+        <tr><th>Total</th><th>290.000</th><th>290.000</th></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>📋 Balancete de 4 colunas</h2>
+      <table>
+        <tr><th>Conta</th><th>Saldo Ant.</th><th>Débito</th><th>Crédito</th><th>Saldo Atual</th></tr>
+        <tr><td>Caixa</td><td>15.000 D</td><td>12.000</td><td>7.000</td><td>20.000 D</td></tr>
+        <tr><td>Clientes</td><td>30.000 D</td><td>18.000</td><td>10.000</td><td>38.000 D</td></tr>
+        <tr><td>Fornec.</td><td>25.000 C</td><td>9.000</td><td>20.000</td><td>36.000 C</td></tr>
+        <tr><td>Capital</td><td>20.000 C</td><td>0</td><td>2.000</td><td>22.000 C</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>📋 Balancete de 6 colunas</h2>
+      <table>
+        <tr><th>Conta</th><th>SA D</th><th>SA C</th><th>Mov D</th><th>Mov C</th><th>SF D</th><th>SF C</th></tr>
+        <tr><td>Bancos</td><td>22.000</td><td></td><td>16.000</td><td>8.000</td><td>30.000</td><td></td></tr>
+        <tr><td>Estoques</td><td>28.000</td><td></td><td>10.000</td><td>6.000</td><td>32.000</td><td></td></tr>
+        <tr><td>Fornec.</td><td></td><td>35.000</td><td>12.000</td><td>17.000</td><td></td><td>40.000</td></tr>
+        <tr><td>Capital</td><td></td><td>15.000</td><td>0</td><td>3.000</td><td></td><td>18.000</td></tr>
+        <tr><th>Total</th><th>50.000</th><th>50.000</th><th>38.000</th><th>34.000</th><th>62.000</th><th>58.000</th></tr>
+      </table>
+      <div class="alerta">Aqui o total final não fecha: exemplo didático de erro a investigar.</div>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>📋 Balancete de 8 colunas</h2>
+      <table>
+        <tr><th>Conta</th><th>SA D</th><th>SA C</th><th>Mov D</th><th>Mov C</th><th>SP D</th><th>SP C</th><th>SF D</th><th>SF C</th></tr>
+        <tr><td>Caixa</td><td>8.000</td><td></td><td>14.000</td><td>6.000</td><td>8.000</td><td></td><td>16.000</td><td></td></tr>
+        <tr><td>Clientes</td><td>20.000</td><td></td><td>12.000</td><td>5.000</td><td>7.000</td><td></td><td>27.000</td><td></td></tr>
+        <tr><td>Fornec.</td><td></td><td>18.000</td><td>4.000</td><td>11.000</td><td></td><td>7.000</td><td></td><td>25.000</td></tr>
+        <tr><td>Capital</td><td></td><td>10.000</td><td>0</td><td>8.000</td><td></td><td>8.000</td><td></td><td>18.000</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>🚫 Limitação do Balancete</h2>
+      <p class="texto">O balancete mostra igualdade matemática, mas não garante que tudo esteja correto.</p>
+      <p class="texto">Ele pode não detectar:</p>
+      <p class="texto">❌ Omissão completa<br>❌ Duplicidade completa<br>❌ Erro de classificação<br>❌ Débito em conta errada do mesmo grupo</p>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>✅ Erro detectado</h2>
+      <p class="texto">Compra de mercadorias por <b>R$ 16.000</b>.</p>
+      <pre>
+Correto:
+D – Estoques ............ 16.000
+C – Fornecedores ........ 16.000
+
+Errado:
+D – Estoques ............ 16.000
+C – Fornecedores ........ 1.600
+      </pre>
+      <div class="alerta">O balancete não fechará, pois débito ≠ crédito.</div>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>❌ Erro não detectado</h2>
+      <p class="texto">Compra de computador por <b>R$ 7.200</b>.</p>
+      <pre>
+Correto:
+D – Computadores ........ 7.200
+C – Bancos .............. 7.200
+
+Errado:
+D – Móveis e Utensílios . 7.200
+C – Bancos .............. 7.200
+      </pre>
+      <div class="bizu">O balancete fecha, mas a classificação está errada.</div>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>🧠 Mapa mental textual</h2>
+      <pre>
+BALANCETE DE VERIFICAÇÃO
+│
+├─ Relatório auxiliar
+├─ Extraído do Livro Razão
+├─ Confere débitos e créditos
+├─ Não é demonstração contábil
+│
+└─ Não detecta todos os erros
+   ├─ Omissão total
+   ├─ Duplicidade total
+   └─ Classificação incorreta
+      </pre>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>🔥 Pegadinhas de prova</h2>
+      <p class="texto">🚨 Balancete não sai do Diário.<br><br>🚨 Balancete fechado não prova ausência de erros.<br><br>🚨 Razão não é razonete.<br><br>🚨 Escrituração digital não exige impressão.</p>
+    </div>
+  </section>
+
+  <section class="screen quiz" data-q="0">
+    <div class="card">
+      <h2>Questão 1</h2>
+      <p class="texto">O Livro Diário registra os fatos contábeis principalmente em ordem:</p>
+      <button class="option" onclick="responder(0,'A',false)">A) Sistemática, por conta.</button>
+      <button class="option" onclick="responder(0,'B',true)">B) Cronológica, por data.</button>
+      <button class="option" onclick="responder(0,'C',false)">C) Decrescente de valores.</button>
+      <button class="option" onclick="responder(0,'D',false)">D) Apenas por contas patrimoniais.</button>
+    </div>
+  </section>
+
+  <section class="screen comment">
+    <div class="card">
+      <h2>Comentário 1</h2>
+      <p class="texto">✅ Gabarito: B. O Livro Diário registra os fatos contábeis em ordem cronológica, isto é, conforme a data em que ocorreram.</p>
+    </div>
+  </section>
+
+  <section class="screen quiz" data-q="1">
+    <div class="card">
+      <h2>Questão 2</h2>
+      <p class="texto">O Livro Razão tem como característica principal:</p>
+      <button class="option" onclick="responder(1,'A',false)">A) Registrar fatos sem conta contábil.</button>
+      <button class="option" onclick="responder(1,'B',false)">B) Substituir o Livro Diário.</button>
+      <button class="option" onclick="responder(1,'C',true)">C) Controlar os saldos de cada conta.</button>
+      <button class="option" onclick="responder(1,'D',false)">D) Registrar apenas receitas e despesas.</button>
+    </div>
+  </section>
+
+  <section class="screen comment">
+    <div class="card">
+      <h2>Comentário 2</h2>
+      <p class="texto">✅ Gabarito: C. O Razão organiza os lançamentos por conta e permite acompanhar o saldo individual de cada uma.</p>
+    </div>
+  </section>
+
+  <section class="screen quiz" data-q="2">
+    <div class="card">
+      <h2>Questão 3</h2>
+      <p class="texto">O balancete de verificação é extraído, em regra, do:</p>
+      <button class="option" onclick="responder(2,'A',false)">A) Livro Diário.</button>
+      <button class="option" onclick="responder(2,'B',true)">B) Livro Razão.</button>
+      <button class="option" onclick="responder(2,'C',false)">C) Livro de Atas.</button>
+      <button class="option" onclick="responder(2,'D',false)">D) Registro de Inventário.</button>
+    </div>
+  </section>
+
+  <section class="screen comment">
+    <div class="card">
+      <h2>Comentário 3</h2>
+      <p class="texto">✅ Gabarito: B. O balancete utiliza os saldos das contas, e esses saldos são controlados no Livro Razão.</p>
+    </div>
+  </section>
+
+  <section class="screen quiz" data-q="3">
+    <div class="card">
+      <h2>Questão 4</h2>
+      <p class="texto">Se o total dos débitos for igual ao total dos créditos, é correto afirmar que:</p>
+      <button class="option" onclick="responder(3,'A',false)">A) Não há nenhum erro contábil.</button>
+      <button class="option" onclick="responder(3,'B',false)">B) Todas as contas foram classificadas corretamente.</button>
+      <button class="option" onclick="responder(3,'C',true)">C) Há igualdade matemática, mas ainda podem existir erros.</button>
+      <button class="option" onclick="responder(3,'D',false)">D) O Livro Diário pode ser dispensado.</button>
+    </div>
+  </section>
+
+  <section class="screen comment">
+    <div class="card">
+      <h2>Comentário 4</h2>
+      <p class="texto">✅ Gabarito: C. Balancete fechado não garante ausência de erro, pois omissões, duplicidades e erros de classificação podem permanecer ocultos.</p>
+    </div>
+  </section>
+
+  <section class="screen quiz" data-q="4">
+    <div class="card">
+      <h2>Questão 5</h2>
+      <p class="texto">A escrituração em forma digital exige:</p>
+      <button class="option" onclick="responder(4,'A',false)">A) Impressão obrigatória de todos os livros.</button>
+      <button class="option" onclick="responder(4,'B',true)">B) Assinatura digital da entidade e do profissional habilitado.</button>
+      <button class="option" onclick="responder(4,'C',false)">C) Registro manual com caneta azul.</button>
+      <button class="option" onclick="responder(4,'D',false)">D) Encadernação física anual.</button>
+    </div>
+  </section>
+
+  <section class="screen comment">
+    <div class="card">
+      <h2>Comentário 5</h2>
+      <p class="texto">✅ Gabarito: B. Na escrituração digital, o foco está na assinatura digital e na autenticação do arquivo, não na impressão.</p>
+    </div>
+  </section>
+
+  <section class="screen quiz" data-q="5">
+    <div class="card">
+      <h2>Questão 6</h2>
+      <p class="texto">Assinale um erro que pode não ser detectado pelo balancete:</p>
+      <button class="option" onclick="responder(5,'A',true)">A) Débito em conta errada, mas do mesmo lado.</button>
+      <button class="option" onclick="responder(5,'B',false)">B) Débito sem crédito correspondente.</button>
+      <button class="option" onclick="responder(5,'C',false)">C) Crédito menor que o débito.</button>
+      <button class="option" onclick="responder(5,'D',false)">D) Soma incorreta da coluna credora.</button>
+    </div>
+  </section>
+
+  <section class="screen comment">
+    <div class="card">
+      <h2>Comentário 6</h2>
+      <p class="texto">✅ Gabarito: A. Se o contador debita uma conta errada, mas mantém o mesmo valor e o crédito correto, o balancete pode continuar fechado.</p>
+    </div>
+  </section>
+
+  <section class="screen quiz" data-q="6">
+    <div class="card">
+      <h2>Questão 7</h2>
+      <p class="texto">São formalidades intrínsecas dos livros contábeis:</p>
+      <button class="option" onclick="responder(6,'A',false)">A) Encadernação e folhas numeradas.</button>
+      <button class="option" onclick="responder(6,'B',true)">B) Ordem cronológica, idioma nacional e ausência de rasuras.</button>
+      <button class="option" onclick="responder(6,'C',false)">C) Termo de abertura e encerramento.</button>
+      <button class="option" onclick="responder(6,'D',false)">D) Capa dura e autenticação física.</button>
+    </div>
+  </section>
+
+  <section class="screen comment">
+    <div class="card">
+      <h2>Comentário 7</h2>
+      <p class="texto">✅ Gabarito: B. Formalidades intrínsecas dizem respeito ao conteúdo da escrituração.</p>
+    </div>
+  </section>
+
+  <section class="screen quiz" data-q="7">
+    <div class="card">
+      <h2>Questão 8</h2>
+      <p class="texto">São formalidades extrínsecas:</p>
+      <button class="option" onclick="responder(7,'A',true)">A) Encadernação, folhas numeradas e termos de abertura e encerramento.</button>
+      <button class="option" onclick="responder(7,'B',false)">B) Moeda nacional e ausência de rasuras.</button>
+      <button class="option" onclick="responder(7,'C',false)">C) Ordem cronológica e idioma nacional.</button>
+      <button class="option" onclick="responder(7,'D',false)">D) Classificação correta das contas.</button>
+    </div>
+  </section>
+
+  <section class="screen comment">
+    <div class="card">
+      <h2>Comentário 8</h2>
+      <p class="texto">✅ Gabarito: A. Formalidades extrínsecas são externas e ligadas à forma/apresentação do livro.</p>
+    </div>
+  </section>
+
+  <section class="screen quiz" data-q="8">
+    <div class="card">
+      <h2>Questão 9</h2>
+      <p class="texto">O razonete é:</p>
+      <button class="option" onclick="responder(8,'A',false)">A) O Livro Razão formal.</button>
+      <button class="option" onclick="responder(8,'B',true)">B) Uma representação gráfica em T usada para fins didáticos.</button>
+      <button class="option" onclick="responder(8,'C',false)">C) Um livro obrigatório da Lei das S/A.</button>
+      <button class="option" onclick="responder(8,'D',false)">D) Uma demonstração contábil.</button>
+    </div>
+  </section>
+
+  <section class="screen comment">
+    <div class="card">
+      <h2>Comentário 9</h2>
+      <p class="texto">✅ Gabarito: B. Razonete é ferramenta didática. Livro Razão é o registro formal ou eletrônico da conta.</p>
+    </div>
+  </section>
+
+  <section class="screen quiz" data-q="9">
+    <div class="card">
+      <h2>Questão 10</h2>
+      <p class="texto">O balancete de verificação possui natureza:</p>
+      <button class="option" onclick="responder(9,'A',false)">A) De demonstração contábil obrigatória.</button>
+      <button class="option" onclick="responder(9,'B',true)">B) De relatório auxiliar.</button>
+      <button class="option" onclick="responder(9,'C',false)">C) De livro societário obrigatório.</button>
+      <button class="option" onclick="responder(9,'D',false)">D) De parecer de auditoria.</button>
+    </div>
+  </section>
+
+  <section class="screen comment">
+    <div class="card">
+      <h2>Comentário 10</h2>
+      <p class="texto">✅ Gabarito: B. O balancete é relatório auxiliar usado para conferência e apoio à elaboração das demonstrações.</p>
+    </div>
+  </section>
+
+  <section class="screen">
+    <div class="card">
+      <h2>🏆 Resultado Final</h2>
+      <p class="big" id="resultadoFinal">Parabéns!</p>
+      <p class="texto" id="placar"></p>
+      <button class="btn green full" onclick="enviarWhatsapp()">📤 Enviar conclusão ao professor</button>
+      <button class="btn gold full" onclick="irPara(0)">🏠 Voltar ao início</button>
+      <button class="btn red full" onclick="resetar()">🔄 Reiniciar tudo</button>
+    </div>
+    <div class="card">
+      <h3>📍 Navegação rápida</h3>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <div class="nav">
+    <button class="btn secondary" onclick="voltar()">⬅️ Voltar</button>
+    <button class="btn gold" onclick="irPara(0)">🏠 Início</button>
+    <button class="btn" onclick="proximo()">Próxima ➡️</button>
+  </div>
+
+</div>
+
+<script>
+const screens=[...document.querySelectorAll('.screen')];
+let atual=Number(localStorage.getItem('livros_balancete_tela')||0);
+let respostas=JSON.parse(localStorage.getItem('livros_balancete_respostas')||'{}');
+let aluno=localStorage.getItem('livros_balancete_aluno')||'';
+const totalQuestoes=10;
+const telefone='5561985323574';
+
+function show(){
+  screens.forEach((s,i)=>s.classList.toggle('active',i===atual));
+  document.getElementById('contador').innerText=`Tela ${atual+1} de ${screens.length}`;
+  document.getElementById('progressbar').style.width=((atual+1)/screens.length*100)+'%';
+  localStorage.setItem('livros_balancete_tela',atual);
+  atualizarPlacar();
+  pintarQuestoes();
+  montarGrid();
+  window.scrollTo(0,0);
+}
+function irPara(n){ atual=Math.max(0,Math.min(screens.length-1,n)); show(); }
+function proximo(){ if(atual<screens.length-1){atual++; show();} }
+function voltar(){ if(atual>0){atual--; show();} }
+function continuar(){ atual=Number(localStorage.getItem('livros_balancete_tela')||1); show(); }
+function salvarAluno(){
+  const nome=document.getElementById('aluno').value.trim();
+  if(!nome){alert('Digite seu nome para iniciar.'); return;}
+  aluno=nome;
+  localStorage.setItem('livros_balancete_aluno',nome);
+  irPara(1);
+}
+function responder(q,alt,certo){
+  respostas[q]={alt,certo};
+  localStorage.setItem('livros_balancete_respostas',JSON.stringify(respostas));
+  const tela=document.querySelector(`.quiz[data-q="${q}"]`);
+  tela.querySelectorAll('.option').forEach(btn=>{
+    if(btn.getAttribute('onclick').includes('true')) btn.classList.add('correct');
+    if(btn.innerText.startsWith(alt+')') && !certo) btn.classList.add('wrong');
+    btn.disabled=true;
+  });
+  setTimeout(()=>proximo(),700);
+}
+function pintarQuestoes(){
+  document.querySelectorAll('.quiz').forEach(tela=>{
+    const q=tela.dataset.q;
+    if(respostas[q]){
+      tela.querySelectorAll('.option').forEach(btn=>{
+        btn.disabled=true;
+        if(btn.getAttribute('onclick').includes('true')) btn.classList.add('correct');
+        if(btn.innerText.startsWith(respostas[q].alt+')') && !respostas[q].certo) btn.classList.add('wrong');
+      });
+    }
+  });
+}
+function atualizarPlacar(){
+  const total=Object.keys(respostas).length;
+  const acertos=Object.values(respostas).filter(r=>r.certo).length;
+  const erros=total-acertos;
+  const nome=aluno||localStorage.getItem('livros_balancete_aluno')||'Aluno';
+  const rf=document.getElementById('resultadoFinal');
+  const pl=document.getElementById('placar');
+  if(rf) rf.innerText=`🏆 Parabéns, ${nome}!`;
+  if(pl) pl.innerText=`Você respondeu ${total}/${totalQuestoes} questões. Acertos: ${acertos}. Erros: ${erros}.`;
+}
+function montarGrid(){
+  const grid=document.getElementById('grid');
+  if(!grid) return;
+  grid.innerHTML='';
+  screens.forEach((s,i)=>{
+    const b=document.createElement('button');
+    b.textContent=i+1;
+    if(i===atual) b.className='actual';
+    if(i<=atual) b.classList.add('done');
+    b.onclick=()=>irPara(i);
+    grid.appendChild(b);
+  });
+}
+function enviarWhatsapp(){
+  const nome=aluno||localStorage.getItem('livros_balancete_aluno')||'Aluno';
+  const total=Object.keys(respostas).length;
+  const acertos=Object.values(respostas).filter(r=>r.certo).length;
+  const erros=total-acertos;
+  const msg=`Professor Moreira, eu, ${nome}, concluí a trilha Livros Contábeis e Balancete. Respondi ${total}/${totalQuestoes} questões. Acertos: ${acertos}. Erros: ${erros}.`;
+  window.open(`https://wa.me/${telefone}?text=${encodeURIComponent(msg)}`,'_blank');
+}
+function resetar(){
+  if(confirm('Deseja reiniciar todo o progresso?')){
+    localStorage.removeItem('livros_balancete_tela');
+    localStorage.removeItem('livros_balancete_respostas');
+    respostas={};
+    irPara(0);
+    location.reload();
+  }
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight') proximo();
+  if(e.key==='ArrowLeft') voltar();
+});
+show();
+</script>
+</body>
+</html>
